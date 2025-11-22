@@ -1,0 +1,23 @@
+@startuml C1-Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+title Diagrama C1 - Contexto del Sistema de Notificaciones
+
+Person(customer, "Cliente", "Usuario que realiza pedidos en la tienda online")
+Person(admin, "Administrador", "Gestiona el sistema y revisa notificaciones")
+
+System(notificationSystem, "Sistema de Notificaciones de Pedidos", "Envía notificaciones multicanal cuando se procesan pedidos")
+
+System_Ext(emailService, "Servicio de Email", "Proveedor externo de correo (SMTP, SendGrid, etc.)")
+System_Ext(smsService, "Servicio de SMS", "Proveedor de mensajería SMS (Twilio, etc.)")
+System_Ext(pushService, "Servicio Push", "Servicio de notificaciones push (Firebase, OneSignal)")
+
+Rel(customer, notificationSystem, "Realiza pedidos", "HTTPS")
+Rel(admin, notificationSystem, "Consulta historial", "HTTPS")
+
+Rel(notificationSystem, emailService, "Envía emails", "SMTP/API")
+Rel(notificationSystem, smsService, "Envía SMS", "API REST")
+Rel(notificationSystem, pushService, "Envía notificaciones push", "API REST")
+
+Rel(emailService, customer, "Entrega email")
+Rel(smsService, customer, "Entrega SMS")
+Rel(pushService, customer, "Entrega push")

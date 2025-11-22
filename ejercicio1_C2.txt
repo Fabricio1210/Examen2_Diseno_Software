@@ -1,0 +1,42 @@
+@startuml C2-Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Sistema de Notificaciones de Pedidos - Diagrama de Contenedores
+
+Person(customer, "Cliente", "Usuario que realiza pedidos en la tienda online")
+Person(admin, "Administrador", "Gestiona y monitorea el sistema de notificaciones")
+
+System_Boundary(notification_app, "Aplicación de Notificaciones") {
+    Container(order_processor, "Order Notification System", "Python Class", "Punto de entrada principal, coordina el procesamiento de pedidos y notificaciones (Facade Pattern)")
+    
+    Container(factory_creators, "Notification Creators", "Python Classes", "Factory Method Pattern: Crea instancias de notificaciones según el tipo solicitado")
+    
+    Container(notification_strategies, "Notification Strategies", "Python Classes", "Strategy Pattern: Implementaciones concretas de Email, SMS y Push")
+    
+    ContainerDb(history_storage, "Notification History", "Python In-Memory", "Almacena el historial de todas las notificaciones enviadas durante la sesión")
+}
+
+System_Boundary(external_services, "Servicios Externos de Mensajería") {
+    System_Ext(email_service, "Email Service", "Proveedor SMTP (SendGrid, AWS SES)")
+    System_Ext(sms_service, "SMS Service", "Proveedor SMS (Twilio, Nexmo)")
+    System_Ext(push_service, "Push Service", "Servicio Push (Firebase, OneSignal)")
+}
+
+Rel(customer, order_processor, "Realiza pedido", "HTTPS/JSON")
+Rel(admin, order_processor, "Consulta historial", "HTTPS/JSON")
+
+Rel(order_processor, factory_creators, "Solicita creator", "Python method call")
+Rel(factory_creators, notification_strategies, "Crea instancia", "Python object creation")
+
+Rel(order_processor, notification_strategies, "Invoca send()", "Python method call")
+Rel(order_processor, history_storage, "Registra notificación", "Python list.append()")
+
+Rel(notification_strategies, email_service, "Envía email", "SMTP/HTTPS")
+Rel(notification_strategies, sms_service, "Envía SMS", "REST API/HTTPS")
+Rel(notification_strategies, push_service, "Envía push notification", "REST API/HTTPS")
+
+Rel(email_service, customer, "Entrega email", "SMTP")
+Rel(sms_service, customer, "Entrega SMS", "Cellular Network")
+Rel(push_service, customer, "Entrega push", "HTTP/2")
+
+@enduml

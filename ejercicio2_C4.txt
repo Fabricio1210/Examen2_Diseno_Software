@@ -1,0 +1,116 @@
+@startuml C4-Code-Reports
+title Sistema de Generación de Reportes - Diagrama de Clases UML
+
+abstract class ReportGenerator <<Template Method>> {
+    + generate(data): string
+    # _create_header(): string
+    {abstract} # _create_body(data): string
+    # _create_footer(): string
+}
+
+class SalesReportGenerator {
+    # _create_body(data): string
+}
+
+class InventoryReportGenerator {
+    # _create_body(data): string
+}
+
+class FinancialReportGenerator {
+    # _create_body(data): string
+}
+
+abstract class OutputFormatter <<Strategy>> {
+    {abstract} + format(content): string
+    {abstract} + get_format_type(): string
+}
+
+class PDFFormatter {
+    + format(content): string
+}
+
+class ExcelFormatter {
+    + format(content): string
+}
+
+class HTMLFormatter {
+    + format(content): string
+}
+
+abstract class DeliveryMethod <<Strategy>> {
+    {abstract} + deliver(type, ext, content): void
+}
+
+class EmailDelivery {
+    + deliver(type, ext, content): void
+}
+
+class DownloadDelivery {
+    + deliver(type, ext, content): void
+}
+
+class CloudDelivery {
+    + deliver(type, ext, content): void
+}
+
+class ReportFactory <<Factory>> {
+    + {static} create(type): ReportGenerator
+    + {static} register(type, class): void
+}
+
+class FormatterFactory <<Factory>> {
+    + {static} create(format): OutputFormatter
+    + {static} register(format, class): void
+}
+
+class DeliveryFactory <<Factory>> {
+    + {static} create(delivery): DeliveryMethod
+    + {static} register(delivery, class): void
+}
+
+class ReportSystem <<Facade>> {
+    - _processor: ReportProcessor
+    + generate_report(type, data, format, delivery): string
+    + get_report_history(): list
+}
+
+class ReportProcessor {
+    - _history: ReportHistory
+    + process(generator, formatter, delivery, data): string
+}
+
+class ReportHistory {
+    - _history: list
+    + add(metadata): void
+    + get_all(): list
+}
+
+SalesReportGenerator --|> ReportGenerator
+InventoryReportGenerator --|> ReportGenerator
+FinancialReportGenerator --|> ReportGenerator
+
+PDFFormatter --|> OutputFormatter
+ExcelFormatter --|> OutputFormatter
+HTMLFormatter --|> OutputFormatter
+
+EmailDelivery --|> DeliveryMethod
+DownloadDelivery --|> DeliveryMethod
+CloudDelivery --|> DeliveryMethod
+
+ReportFactory ..> ReportGenerator : <<creates>>
+FormatterFactory ..> OutputFormatter : <<creates>>
+DeliveryFactory ..> DeliveryMethod : <<creates>>
+
+ReportSystem *-- ReportProcessor
+ReportProcessor *-- ReportHistory
+
+ReportSystem ..> ReportFactory : uses
+ReportSystem ..> FormatterFactory : uses
+ReportSystem ..> DeliveryFactory : uses
+
+ReportProcessor ..> ReportGenerator : uses
+ReportProcessor ..> OutputFormatter : uses
+ReportProcessor ..> DeliveryMethod : uses
+
+
+@enduml

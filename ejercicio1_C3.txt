@@ -1,0 +1,51 @@
+@startuml C3-Component
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Diagrama C3 - Componentes del Módulo de Notificaciones
+
+Container(apiApp, "Aplicación API", "Python", "Punto de entrada del sistema")
+
+Container_Boundary(notificationModule, "Módulo de Notificaciones") {
+    Component(orderSystem, "OrderNotificationSystem", "Python Class", "Coordina el procesamiento de pedidos y notificaciones (Facade)")
+    
+    Component(notificationFactory, "NotificationCreator (Factory)", "Abstract Class", "Crea instancias de notificaciones según el tipo")
+    
+    Component(emailCreator, "EmailNotificationCreator", "Python Class", "Factory para notificaciones Email")
+    Component(smsCreator, "SMSNotificationCreator", "Python Class", "Factory para notificaciones SMS")
+    Component(pushCreator, "PushNotificationCreator", "Python Class", "Factory para notificaciones Push")
+    
+    Component(notificationStrategy, "Notification (Strategy)", "Abstract Class", "Define interfaz para estrategias de notificación")
+    
+    Component(emailNotif, "EmailNotification", "Python Class", "Implementa envío por email")
+    Component(smsNotif, "SMSNotification", "Python Class", "Implementa envío por SMS")
+    Component(pushNotif, "PushNotification", "Python Class", "Implementa envío por push")
+    
+    Component(history, "NotificationHistory", "Python Class", "Gestiona historial de notificaciones")
+}
+
+System_Ext(emailService, "Servicio de Email")
+System_Ext(smsService, "Servicio de SMS")
+System_Ext(pushService, "Servicio Push")
+
+Rel(apiApp, orderSystem, "Procesa pedido", "process_order()")
+
+Rel(orderSystem, notificationFactory, "Usa", "Factory Method Pattern")
+Rel(orderSystem, history, "Registra notificación", "add()")
+
+Rel(notificationFactory, emailCreator, "Registra", "")
+Rel(notificationFactory, smsCreator, "Registra", "")
+Rel(notificationFactory, pushCreator, "Registra", "")
+
+Rel(emailCreator, emailNotif, "Crea", "create_notification()")
+Rel(smsCreator, smsNotif, "Crea", "create_notification()")
+Rel(pushCreator, pushNotif, "Crea", "create_notification()")
+
+Rel(emailNotif, notificationStrategy, "Implementa", "Strategy Pattern")
+Rel(smsNotif, notificationStrategy, "Implementa", "Strategy Pattern")
+Rel(pushNotif, notificationStrategy, "Implementa", "Strategy Pattern")
+
+Rel(emailNotif, emailService, "Envía email", "SMTP")
+Rel(smsNotif, smsService, "Envía SMS", "API")
+Rel(pushNotif, pushService, "Envía push", "API")
+
+@enduml

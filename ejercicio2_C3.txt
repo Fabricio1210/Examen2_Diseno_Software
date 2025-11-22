@@ -1,0 +1,82 @@
+@startuml C3-Component-Reports
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+title Diagrama C3 - Componentes del Sistema de Generación de Reportes
+
+Container(user_interface, "User Interface", "Web/API", "Punto de entrada del usuario")
+
+Container_Boundary(report_module, "Módulo de Generación de Reportes") {
+    
+    Component(report_system, "ReportSystem", "Python Class", "FACADE: Interfaz simplificada, coordina todo el proceso de generación")
+
+    Component(report_generator_base, "ReportGenerator", "Abstract Class", "TEMPLATE METHOD: Define esqueleto del algoritmo de generación")
+    Component(sales_generator, "SalesReportGenerator", "Concrete Class", "Genera contenido de reportes de ventas")
+    Component(inventory_generator, "InventoryReportGenerator", "Concrete Class", "Genera contenido de reportes de inventario")
+    Component(financial_generator, "FinancialReportGenerator", "Concrete Class", "Genera contenido de reportes financieros")
+    
+    Component(formatter_interface, "OutputFormatter", "Abstract Class", "STRATEGY: Interfaz para algoritmos de formateo")
+    Component(pdf_formatter, "PDFFormatter", "Concrete Class", "Formatea reportes a PDF")
+    Component(excel_formatter, "ExcelFormatter", "Concrete Class", "Formatea reportes a Excel")
+    Component(html_formatter, "HTMLFormatter", "Concrete Class", "Formatea reportes a HTML")
+    
+    Component(delivery_interface, "DeliveryMethod", "Abstract Class", "STRATEGY: Interfaz para métodos de entrega")
+    Component(email_delivery, "EmailDelivery", "Concrete Class", "Entrega reportes por email")
+    Component(download_delivery, "DownloadDelivery", "Concrete Class", "Publica reportes para descarga")
+    Component(cloud_delivery, "CloudDelivery", "Concrete Class", "Sube reportes a la nube")
+    
+    Component(report_factory, "ReportFactory", "Static Factory", "FACTORY: Crea instancias de report generators")
+    Component(formatter_factory, "FormatterFactory", "Static Factory", "FACTORY: Crea instancias de formatters")
+    Component(delivery_factory, "DeliveryFactory", "Static Factory", "FACTORY: Crea instancias de delivery methods")
+    
+    Component(report_processor, "ReportProcessor", "Python Class", "Coordina la ejecución del pipeline de generación")
+    Component(report_history, "ReportHistory", "Python Class", "Gestiona el historial de reportes (SRP)")
+    Component(report_data, "ReportData", "Python Class", "Encapsula datos del reporte (Value Object)")
+}
+
+System_Ext(email_svc, "Email Service")
+System_Ext(cloud_svc, "Cloud Storage")
+System_Ext(download_svc, "Download Server")
+
+Rel(user_interface, report_system, "Genera reporte", "generate_report()")
+
+Rel(report_system, report_factory, "Crea generator", "create()")
+Rel(report_system, formatter_factory, "Crea formatter", "create()")
+Rel(report_system, delivery_factory, "Crea delivery", "create()")
+Rel(report_system, report_processor, "Procesa", "process()")
+Rel(report_system, report_history, "Consulta", "get_all()")
+
+Rel(report_factory, sales_generator, "Instancia")
+Rel(report_factory, inventory_generator, "Instancia")
+Rel(report_factory, financial_generator, "Instancia")
+
+Rel(formatter_factory, pdf_formatter, "Instancia")
+Rel(formatter_factory, excel_formatter, "Instancia")
+Rel(formatter_factory, html_formatter, "Instancia")
+
+Rel(delivery_factory, email_delivery, "Instancia")
+Rel(delivery_factory, download_delivery, "Instancia")
+Rel(delivery_factory, cloud_delivery, "Instancia")
+
+Rel(report_processor, report_generator_base, "Usa", "generate()")
+Rel(report_processor, formatter_interface, "Usa", "format()")
+Rel(report_processor, delivery_interface, "Usa", "deliver()")
+Rel(report_processor, report_history, "Registra", "add()")
+
+Rel(sales_generator, report_generator_base, "Implementa")
+Rel(inventory_generator, report_generator_base, "Implementa")
+Rel(financial_generator, report_generator_base, "Implementa")
+
+Rel(pdf_formatter, formatter_interface, "Implementa")
+Rel(excel_formatter, formatter_interface, "Implementa")
+Rel(html_formatter, formatter_interface, "Implementa")
+
+Rel(email_delivery, delivery_interface, "Implementa")
+Rel(download_delivery, delivery_interface, "Implementa")
+Rel(cloud_delivery, delivery_interface, "Implementa")
+
+Rel(email_delivery, email_svc, "Envía", "SMTP")
+Rel(cloud_delivery, cloud_svc, "Sube", "API")
+Rel(download_delivery, download_svc, "Publica", "HTTP")
+
+Rel(report_generator_base, report_data, "Usa")
+
+@enduml

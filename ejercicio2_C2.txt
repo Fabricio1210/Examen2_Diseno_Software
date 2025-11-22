@@ -1,0 +1,49 @@
+@startuml C2-Container-Reports
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Sistema de Generación de Reportes - Diagrama de Contenedores
+
+Person(user, "Usuario", "Gerente, analista o ejecutivo que necesita reportes")
+
+System_Boundary(report_application, "Aplicación de Generación de Reportes") {
+    Container(report_facade, "Report System", "Python Class", "Facade Pattern: Interfaz simplificada para generar reportes, oculta la complejidad interna")
+    
+    Container(report_generators, "Report Generators", "Python Classes", "Template Method Pattern: Define estructura común de reportes (Sales, Inventory, Financial)")
+    
+    Container(formatters, "Output Formatters", "Python Classes", "Strategy Pattern: Convierte reportes a diferentes formatos (PDF, Excel, HTML)")
+    
+    Container(delivery_methods, "Delivery Methods", "Python Classes", "Strategy Pattern: Entrega reportes por diferentes canales (Email, Download, Cloud)")
+    
+    Container(factories, "Component Factories", "Python Classes", "Factory Pattern: Crea instancias de generators, formatters y delivery methods")
+    
+    ContainerDb(report_history, "Report History", "Python In-Memory List", "Almacena metadatos de todos los reportes generados durante la sesión")
+}
+
+System_Boundary(external_services, "Servicios Externos") {
+    System_Ext(email_service, "Email Service", "SMTP Server (SendGrid, AWS SES)")
+    System_Ext(cloud_service, "Cloud Storage", "AWS S3, Google Cloud Storage")
+    System_Ext(download_service, "Download Server", "HTTP File Server")
+}
+
+Rel(user, report_facade, "Solicita reporte", "generate_report(type, data, format, delivery)")
+
+Rel(report_facade, factories, "Crea componentes", "Factory.create()")
+Rel(factories, report_generators, "Instancia generator", "Python object creation")
+Rel(factories, formatters, "Instancia formatter", "Python object creation")
+Rel(factories, delivery_methods, "Instancia delivery", "Python object creation")
+
+Rel(report_facade, report_generators, "Genera contenido", "generator.generate(data)")
+Rel(report_facade, formatters, "Formatea salida", "formatter.format(content)")
+Rel(report_facade, delivery_methods, "Entrega reporte", "delivery.deliver()")
+
+Rel(report_facade, report_history, "Registra metadatos", "history.add(metadata)")
+
+Rel(delivery_methods, email_service, "Envía email", "SMTP/HTTPS")
+Rel(delivery_methods, cloud_service, "Sube archivo", "REST API/HTTPS")
+Rel(delivery_methods, download_service, "Publica archivo", "HTTP PUT")
+
+Rel(email_service, user, "Entrega email", "SMTP")
+Rel(cloud_service, user, "Notifica URL", "Webhook/Email")
+Rel(download_service, user, "Permite descarga", "HTTPS")
+
+@enduml

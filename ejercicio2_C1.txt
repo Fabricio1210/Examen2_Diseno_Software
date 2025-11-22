@@ -1,0 +1,22 @@
+@startuml C1-Context-Reports
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title Diagrama C1 - Contexto del Sistema de Generación de Reportes
+
+Person(manager, "Gerente", "Toma decisiones basadas en reportes empresariales")
+
+System(reportSystem, "Sistema de Generación de Reportes", "Genera reportes empresariales en múltiples formatos y los entrega por diferentes canales")
+
+System_Ext(emailSystem, "Sistema de Email", "Servicio de correo corporativo (SMTP, Gmail, Outlook)")
+System_Ext(cloudStorage, "Cloud Storage", "Almacenamiento en la nube (AWS S3, Google Drive, Dropbox)")
+System_Ext(downloadServer, "Servidor de Descargas", "Servidor web para descargas directas")
+
+Rel(manager, reportSystem, "Solicita reportes", "HTTPS/Web Interface")
+
+Rel(reportSystem, emailSystem, "Envía reportes", "SMTP/API")
+Rel(reportSystem, cloudStorage, "Sube reportes", "HTTPS/API")
+Rel(reportSystem, downloadServer, "Publica reportes", "HTTPS")
+
+Rel(cloudStorage, manager, "Notifica disponibilidad")
+
+@enduml

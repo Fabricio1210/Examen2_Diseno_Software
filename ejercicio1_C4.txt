@@ -1,0 +1,72 @@
+@startuml C4-Code
+title Diagrama C4 - Código: Estructura de Clases del Sistema de Notificaciones
+
+abstract class Notification <<Strategy>> {
+    {abstract} + send(order: dict): dict
+}
+
+class EmailNotification {
+    + send(order: dict): dict
+}
+
+class SMSNotification {
+    + send(order: dict): dict
+}
+
+class PushNotification {
+    + send(order: dict): dict
+}
+
+abstract class NotificationCreator <<Factory Method>> {
+    {abstract} + create_notification(): Notification
+    + send_notification(order: dict): dict
+}
+
+class EmailNotificationCreator {
+    + create_notification(): Notification
+}
+
+class SMSNotificationCreator {
+    + create_notification(): Notification
+}
+
+class PushNotificationCreator {
+    + create_notification(): Notification
+}
+
+class NotificationHistory {
+    - entries: list
+    + __init__()
+    + add(entry: dict): void
+    + get_all(): list
+}
+
+class OrderNotificationSystem <<Facade>> {
+    - history: NotificationHistory
+    - creators: dict
+    + __init__()
+    + process_order(order: dict, notification_types: list): void
+    + get_notification_history(): list
+}
+
+EmailNotification --|> Notification
+SMSNotification --|> Notification
+PushNotification --|> Notification
+
+EmailNotificationCreator --|> NotificationCreator
+SMSNotificationCreator --|> NotificationCreator
+PushNotificationCreator --|> NotificationCreator
+
+EmailNotificationCreator ..> EmailNotification : <<creates>>
+SMSNotificationCreator ..> SMSNotification : <<creates>>
+PushNotificationCreator ..> PushNotification : <<creates>>
+
+NotificationCreator ..> Notification : <<creates>>
+
+OrderNotificationSystem *-- NotificationHistory : contains
+OrderNotificationSystem o-- NotificationCreator : uses
+
+NotificationCreator ..> Notification : <<uses>>
+
+
+@enduml
